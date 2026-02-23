@@ -12,13 +12,22 @@ emprendedora-alex/
 ├── backend/
 │   ├── main.py                # API FastAPI (POST /ask)
 │   └── rag.py                 # Lógica RAG: búsqueda + generación
-├── frontend/                  # React + Tailwind (Vite)
+├── frontend/                  # React + Tailwind + Lucide (Vite)
 │   └── src/
 │       ├── App.tsx
 │       ├── components/
+│       │   ├── Alex3D.tsx
+│       │   ├── AlexAvatar.tsx
+│       │   ├── CategorySidebar.tsx
 │       │   ├── ChatMessage.tsx
-│       │   └── SourceCard.tsx
-│       └── types.ts
+│       │   ├── LinkValidator.tsx
+│       │   ├── SourceCard.tsx
+│       │   └── ThemeToggle.tsx
+│       ├── hooks/
+│       │   └── useTheme.ts
+│       ├── types.ts
+│       ├── main.tsx
+│       └── index.css
 ├── data/
 │   ├── processed/             # JSONs generados por process_knowledge.py
 │   └── chroma_db/             # Base vectorial generada por index_knowledge.py
@@ -46,7 +55,7 @@ pip install -r requirements.txt
 ```bash
 python scripts/process_knowledge.py
 ```
-Genera JSONs limpios en `data/processed/` a partir de los batch files de `/Downloads/Emprendedores/`.
+Genera JSONs limpios en `data/processed/` a partir de los batch files de tu directorio de descargas.
 
 ### 4. Indexar en ChromaDB (genera embeddings con Google Gemini)
 
