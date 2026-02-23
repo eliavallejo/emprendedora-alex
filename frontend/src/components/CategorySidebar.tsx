@@ -25,11 +25,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Qué trámites necesito para abrir un local comercial?'
     ],
     sources: [
-      { title: 'Guía para constituir tu empresa', url: 'https://www.emprendedores.es/crear-empresa/constituir-empresa', category: 'crear-empresa' },
-      { title: 'Autónomo vs Sociedad Limitada', url: 'https://www.emprendedores.es/fiscal-legal/autonomomo-vs-sociedad-limitada', category: 'fiscal-legal' },
-      { title: 'Trámites para darse de alta', url: 'https://www.emprendedores.es/crear-empresa/tramites-alta-autonomo', category: 'crear-empresa' },
-      { title: 'Cómo elegir nombre de empresa', url: 'https://www.emprendedores.es/crear-empresa/nombre-empresa', category: 'crear-empresa' },
-      { title: 'Abrir local comercial', url: 'https://www.emprendedores.es/crear-empresa/abrir-local-comercial', category: 'crear-empresa' }
+      { title: 'Guía para constituir tu empresa', url: 'https://emprendedores.es/crear-empresa/', category: 'crear-empresa' },
+      { title: 'Autónomo vs Sociedad Limitada', url: 'https://emprendedores.es/crear-empresa/', category: 'crear-empresa' },
+      { title: 'Trámites para darse de alta', url: 'https://emprendedores.es/crear-empresa/', category: 'crear-empresa' },
+      { title: 'Cómo elegir nombre de empresa', url: 'https://emprendedores.es/crear-empresa/', category: 'crear-empresa' },
+      { title: 'Abrir local comercial', url: 'https://emprendedores.es/crear-empresa/', category: 'crear-empresa' }
     ]
   },
   {
@@ -43,11 +43,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Qué ayudas y subvenciones hay para emprendedores?'
     ],
     sources: [
-      { title: 'Guía de financiación para startups', url: 'https://www.emprendedores.es/financiacion/guia-financiacion-startups', category: 'financiacion' },
-      { title: 'Préstamos bancarios para emprendedores', url: 'https://www.emprendedores.es/financiacion/prestamos-bancarios-emprendedores', category: 'financiacion' },
-      { title: 'Crowdfunding: qué es y cómo funciona', url: 'https://www.emprendedores.es/financiacion/crowdfunding-guia-completa', category: 'financiacion' },
-      { title: 'Cómo hacer un pitch perfecto', url: 'https://www.emprendedores.es/financiacion/pitch-inversores', category: 'financiacion' },
-      { title: 'Subvenciones para emprendedores', url: 'https://www.emprendedores.es/financiacion/subvenciones-emprendedores', category: 'financiacion' }
+      { title: 'Guía de financiación para startups', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'financiacion' },
+      { title: 'Préstamos bancarios para emprendedores', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'financiacion' },
+      { title: 'Crowdfunding: qué es y cómo funciona', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'financiacion' },
+      { title: 'Cómo hacer un pitch perfecto', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'financiacion' },
+      { title: 'Subvenciones para emprendedores', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'financiacion' }
     ]
   },
   {
@@ -61,11 +61,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Qué contratos necesito para mis empleados?'
     ],
     sources: [
-      { title: 'Impuestos para autónomos', url: 'https://www.emprendedores.es/fiscal-legal/impuestos-autonomos', category: 'fiscal-legal' },
-      { title: 'Declaración de ingresos empresariales', url: 'https://www.emprendedores.es/fiscal-legal/declaracion-ingresos-empresa', category: 'fiscal-legal' },
-      { title: 'Seguros obligatorios para empresas', url: 'https://www.emprendedores.es/fiscal-legal/seguros-empresas', category: 'fiscal-legal' },
-      { title: 'Proteger ideas con patentes', url: 'https://www.emprendedores.es/fiscal-legal/proteger-ideas-patentes', category: 'fiscal-legal' },
-      { title: 'Contratos laborales para empleados', url: 'https://www.emprendedores.es/fiscal-legal/contratos-laborales', category: 'fiscal-legal' }
+      { title: 'Impuestos para autónomos', url: 'https://emprendedores.es/crear-empresa/', category: 'fiscal-legal' },
+      { title: 'Declaración de ingresos empresariales', url: 'https://emprendedores.es/crear-empresa/', category: 'fiscal-legal' },
+      { title: 'Seguros obligatorios para empresas', url: 'https://emprendedores.es/crear-empresa/', category: 'fiscal-legal' },
+      { title: 'Proteger ideas con patentes', url: 'https://emprendedores.es/crear-empresa/', category: 'fiscal-legal' },
+      { title: 'Contratos laborales para empleados', url: 'https://emprendedores.es/crear-empresa/', category: 'fiscal-legal' }
     ]
   },
   {
@@ -79,11 +79,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Cómo crear una estrategia de ventas efectiva?'
     ],
     sources: [
-      { title: 'Guía de marketing digital para pymes', url: 'https://www.emprendedores.es/marketing-ventas/marketing-digital-pymes', category: 'marketing-ventas' },
-      { title: 'Redes sociales para empresas', url: 'https://www.emprendedores.es/marketing-ventas/redes-sociales-empresas', category: 'marketing-ventas' },
-      { title: 'Cómo atraer clientes', url: 'https://www.emprendedores.es/marketing-ventas/atraer-clientes', category: 'marketing-ventas' },
-      { title: 'SEO para tu web', url: 'https://www.emprendedores.es/marketing-ventas/seo-web', category: 'marketing-ventas' },
-      { title: 'Estrategias de ventas efectivas', url: 'https://www.emprendedores.es/marketing-ventas/estrategias-ventas', category: 'marketing-ventas' }
+      { title: 'Guía de marketing digital para pymes', url: 'https://emprendedores.es/marketing-y-ventas/', category: 'marketing-ventas' },
+      { title: 'Redes sociales para empresas', url: 'https://emprendedores.es/marketing-y-ventas/', category: 'marketing-ventas' },
+      { title: 'Cómo atraer clientes', url: 'https://emprendedores.es/marketing-y-ventas/', category: 'marketing-ventas' },
+      { title: 'SEO para tu web', url: 'https://emprendedores.es/marketing-y-ventas/', category: 'marketing-ventas' },
+      { title: 'Estrategias de ventas efectivas', url: 'https://emprendedores.es/marketing-y-ventas/', category: 'marketing-ventas' }
     ]
   },
   {
@@ -97,11 +97,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Cómo gestiono el tiempo como emprendedor?'
     ],
     sources: [
-      { title: 'Gestión del cash flow', url: 'https://www.emprendedores.es/gestion/cash-flow-empresa', category: 'gestion' },
-      { title: 'Software para gestionar tu negocio', url: 'https://www.emprendedores.es/gestion/software-gestion-empresas', category: 'gestion' },
-      { title: 'Contratar primeros empleados', url: 'https://www.emprendedores.es/gestion/contratar-primeros-empleados', category: 'gestion' },
-      { title: 'Métricas para medir éxito', url: 'https://www.emprendedores.es/gestion/metricas-exito-negocio', category: 'gestion' },
-      { title: 'Gestión del tiempo para emprendedores', url: 'https://www.emprendedores.es/gestion/gestion-tiempo-emprendedores', category: 'gestion' }
+      { title: 'Gestión del cash flow', url: 'https://emprendedores.es/gestion/', category: 'gestion' },
+      { title: 'Software para gestionar tu negocio', url: 'https://emprendedores.es/gestion/', category: 'gestion' },
+      { title: 'Contratar primeros empleados', url: 'https://emprendedores.es/gestion/', category: 'gestion' },
+      { title: 'Métricas para medir éxito', url: 'https://emprendedores.es/gestion/', category: 'gestion' },
+      { title: 'Gestión del tiempo para emprendedores', url: 'https://emprendedores.es/gestion/', category: 'gestion' }
     ]
   },
   {
@@ -115,11 +115,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Qué nichos de mercado son más rentables?'
     ],
     sources: [
-      { title: 'Validar idea de negocio', url: 'https://www.emprendedores.es/ideas-de-negocio/validar-idea-negocio', category: 'ideas-de-negocio' },
-      { title: 'Ideas de negocio rentables', url: 'https://www.emprendedores.es/ideas-de-negocio/ideas-negocio-rentables', category: 'ideas-de-negocio' },
-      { title: 'Qué es un MVP', url: 'https://www.emprendedores.es/ideas-de-negocio/que-es-mvp', category: 'ideas-de-negocio' },
-      { title: 'Análisis de competencia', url: 'https://www.emprendedores.es/ideas-de-negocio/analizar-competencia', category: 'ideas-de-negocio' },
-      { title: 'Nichos de mercado rentables', url: 'https://www.emprendedores.es/ideas-de-negocio/nichos-mercado-rentables', category: 'ideas-de-negocio' }
+      { title: 'Validar idea de negocio', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'ideas-de-negocio' },
+      { title: 'Ideas de negocio rentables', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'ideas-de-negocio' },
+      { title: 'Qué es un MVP', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'ideas-de-negocio' },
+      { title: 'Análisis de competencia', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'ideas-de-negocio' },
+      { title: 'Nichos de mercado rentables', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'ideas-de-negocio' }
     ]
   },
   {
@@ -133,11 +133,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Cómo superar los fracasos empresariales?'
     ],
     sources: [
-      { title: 'Lecciones de grandes emprendedores', url: 'https://www.emprendedores.es/casos-de-exito/lecciones-emprendedores', category: 'casos-de-exito' },
-      { title: 'Startups españolas exitosas', url: 'https://www.emprendedores.es/casos-de-exito/startups-espanolas-exitosas', category: 'casos-de-exito' },
-      { title: 'Errores comunes de emprendedores', url: 'https://www.emprendedores.es/casos-de-exito/errores-emprendedores', category: 'casos-de-exito' },
-      { title: 'Historias de éxito inspiradoras', url: 'https://www.emprendedores.es/casos-de-exito/historias-exito', category: 'casos-de-exito' },
-      { title: 'Superar fracasos empresariales', url: 'https://www.emprendedores.es/casos-de-exito/superar-fracasos', category: 'casos-de-exito' }
+      { title: 'Lecciones de grandes emprendedores', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'casos-de-exito' },
+      { title: 'Startups españolas exitosas', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'casos-de-exito' },
+      { title: 'Errores comunes de emprendedores', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'casos-de-exito' },
+      { title: 'Historias de éxito inspiradoras', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'casos-de-exito' },
+      { title: 'Superar fracasos empresariales', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'casos-de-exito' }
     ]
   },
   {
@@ -151,11 +151,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Qué son las royalties y canon de entrada?'
     ],
     sources: [
-      { title: 'Qué es una franquicia', url: 'https://www.emprendedores.es/franquicias/que-es-franquicia', category: 'franquicias' },
-      { title: 'Mejores franquicias para empezar', url: 'https://www.emprendedores.es/franquicias/mejores-franquicias-empezar', category: 'franquicias' },
-      { title: 'Requisitos para comprar franquicia', url: 'https://www.emprendedores.es/franquicias/requisitos-comprar-franquicia', category: 'franquicias' },
-      { title: 'Coste de abrir una franquicia', url: 'https://www.emprendedores.es/franquicias/coste-abrir-franquicia', category: 'franquicias' },
-      { title: 'Royalties y canon de entrada', url: 'https://www.emprendedores.es/franquicias/royalties-canon-entrada', category: 'franquicias' }
+      { title: 'Qué es una franquicia', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'franquicias' },
+      { title: 'Mejores franquicias para empezar', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'franquicias' },
+      { title: 'Requisitos para comprar franquicia', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'franquicias' },
+      { title: 'Coste de abrir una franquicia', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'franquicias' },
+      { title: 'Royalties y canon de entrada', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'franquicias' }
     ]
   },
   {
@@ -169,11 +169,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Cómo proteger mis innovaciones tecnológicas?'
     ],
     sources: [
-      { title: 'Innovar en negocio tradicional', url: 'https://www.emprendedores.es/innovacion/innovar-negocio-tradicional', category: 'innovacion' },
-      { title: 'Tecnologías para empresas', url: 'https://www.emprendedores.es/innovacion/tecnologias-empresas', category: 'innovacion' },
-      { title: 'Crear cultura de innovación', url: 'https://www.emprendedores.es/innovacion/cultura-innovacion', category: 'innovacion' },
-      { title: 'Transformación digital', url: 'https://www.emprendedores.es/innovacion/transformacion-digital', category: 'innovacion' },
-      { title: 'Proteger innovaciones tecnológicas', url: 'https://www.emprendedores.es/innovacion/proteger-innovaciones', category: 'innovacion' }
+      { title: 'Innovar en negocio tradicional', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'innovacion' },
+      { title: 'Tecnologías para empresas', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'innovacion' },
+      { title: 'Crear cultura de innovación', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'innovacion' },
+      { title: 'Transformación digital', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'innovacion' },
+      { title: 'Proteger innovaciones tecnológicas', url: 'https://emprendedores.es/ideas-de-negocio/', category: 'innovacion' }
     ]
   },
   {
@@ -187,11 +187,11 @@ export const CATEGORIES_DATA: CategoryData[] = [
       '¿Cómo presentar mi plan de negocio a inversores?'
     ],
     sources: [
-      { title: 'Elaborar plan de negocio', url: 'https://www.emprendedores.es/plan-de-negocio/elaborar-plan-negocio', category: 'plan-de-negocio' },
-      { title: 'Secciones de un business plan', url: 'https://www.emprendedores.es/plan-de-negocio/secciones-business-plan', category: 'plan-de-negocio' },
-      { title: 'Proyecciones financieras', url: 'https://www.emprendedores.es/plan-de-negocio/proyecciones-financieras', category: 'plan-de-negocio' },
-      { title: 'Business model canvas', url: 'https://www.emprendedores.es/plan-de-negocio/business-model-canvas', category: 'plan-de-negocio' },
-      { title: 'Presentar plan a inversores', url: 'https://www.emprendedores.es/plan-de-negocio/presentar-plan-inversores', category: 'plan-de-negocio' }
+      { title: 'Elaborar plan de negocio', url: 'https://emprendedores.es/gestion/', category: 'plan-de-negocio' },
+      { title: 'Secciones de un business plan', url: 'https://emprendedores.es/gestion/', category: 'plan-de-negocio' },
+      { title: 'Proyecciones financieras', url: 'https://emprendedores.es/gestion/', category: 'plan-de-negocio' },
+      { title: 'Business model canvas', url: 'https://emprendedores.es/gestion/', category: 'plan-de-negocio' },
+      { title: 'Presentar plan a inversores', url: 'https://emprendedores.es/gestion/', category: 'plan-de-negocio' }
     ]
   }
 ]
@@ -304,7 +304,7 @@ export default function CategorySidebar({ isOpen, onClose, onSelectQuestion }: C
                   </div>
                   <div className="space-y-2">
                     {selectedCategory.sources.slice(0, 5).map((source: any, index: number) => (
-                      <LinkValidator key={source.url} url={source.url}>
+                      <LinkValidator key={`${selectedCategory.value}-${source.url}-${index}`} url={source.url}>
                         {(isValid) => {
                           if (isValid === true) {
                             return (

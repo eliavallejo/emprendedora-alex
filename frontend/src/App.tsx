@@ -4,7 +4,7 @@ import type { Mensaje, PreguntaRequest, RespuestaResponse } from './types'
 import ChatMessage from './components/ChatMessage'
 import AlexAvatar from './components/AlexAvatar'
 import Alex3D from './components/Alex3D'
-import CategorySidebar, { CATEGORIES_DATA } from './components/CategorySidebar'
+import CategorySidebar from './components/CategorySidebar'
 import ThemeToggle from './components/ThemeToggle'
 import { useTheme } from './hooks/useTheme'
 
@@ -51,11 +51,14 @@ function generarId() {
   return Math.random().toString(36).slice(2, 9)
 }
 
-const INSPIRATION_SOURCE_CANDIDATES: InspirationSource[] = Array.from(
-  new Map(
-    CATEGORIES_DATA.flatMap(category => category.sources).map(source => [source.url, source])
-  ).values()
-)
+const INSPIRATION_SOURCE_CANDIDATES: InspirationSource[] = [
+  { title: 'Tienda de Deportes', url: 'https://emprendedores.es/ideas-de-negocio/para-montar-desde-casa/tienda-de-deportes-negocio', category: 'ideas-de-negocio' },
+  { title: 'Biohacking', url: 'https://emprendedores.es/ideas-de-negocio/nice-mood-biohacking', category: 'innovacion' },
+  { title: 'Videollamada Longeva', url: 'https://emprendedores.es/startups/videollamada-longeva', category: 'casos-de-exito' },
+  { title: 'LinkedIn para Empresas', url: 'https://emprendedores.es/marketing-y-ventas/mejorar-linkedin-empresa', category: 'marketing-ventas' },
+  { title: 'Negociar con Proveedores', url: 'https://emprendedores.es/gestion/guia-negociar-plazos-con-proveedores', category: 'gestion' },
+  { title: 'Wow 20M€', url: 'https://emprendedores.es/casos-de-exito/wow-prepara-proyectos-y-ronda-de-20-millones-de-euros', category: 'financiacion' }
+]
 
 export default function App() {
   const [mensajes, setMensajes] = useState<Mensaje[]>([])
@@ -64,9 +67,6 @@ export default function App() {
   const [preguntasAleatorias, setPreguntasAleatorias] = useState<string[]>([])
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isInspirationOpen, setIsInspirationOpen] = useState(false)
-  const [isLoadingInspiration, setIsLoadingInspiration] = useState(false)
-  const [inspirationSources, setInspirationSources] = useState<InspirationSource[]>([])
-  const [inspirationError, setInspirationError] = useState<string | null>(null)
   const { theme, toggleTheme } = useTheme()
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -175,79 +175,100 @@ export default function App() {
 
   const hayMensajes = mensajes.length > 0
 
-  async function cargarFuentesInspiracion() {
-    if (isLoadingInspiration) return
-
-    setIsLoadingInspiration(true)
-    setInspirationError(null)
-
-    const validSources: InspirationSource[] = []
-
-    for (const source of INSPIRATION_SOURCE_CANDIDATES) {
-      try {
-        const response = await fetch(source.url, { method: 'HEAD' })
-        if (response.ok) {
-          validSources.push(source)
-        }
-      } catch {
-        // Si falla la verificación o hay CORS/404, descartamos la fuente.
-      }
-
-      if (validSources.length >= 10) {
-        break
-      }
-    }
-
-    setInspirationSources(validSources)
-    if (validSources.length === 0) {
-      setInspirationError('No hemos encontrado fuentes disponibles en este momento.')
-    }
-    setIsLoadingInspiration(false)
-  }
-
-  function abrirInspiracion() {
-    setIsInspirationOpen(true)
-
-    if (inspirationSources.length === 0) {
-      void cargarFuentesInspiracion()
-    }
-  }
-
   function renderInspirationContent() {
-    if (isLoadingInspiration) {
+    // Usar directamente las fuentes predefinidas
+    const sources = INSPIRATION_SOURCE_CANDIDATES
+
+    if (sources.length === 0) {
       return (
         <div className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
-          Buscando fuentes disponibles...
+          No se encontraron fuentes para mostrar.
         </div>
       )
     }
 
-    if (inspirationError) {
-      return <div className="py-10 text-center text-sm text-red-500">{inspirationError}</div>
+    // Generar posiciones aleatorias para los nodos
+    const generateRandomPositions = (count: number) => {
+      const positions = []
+      const minDistance = 120 // Distancia mínima entre nodos
+      const containerWidth = 600
+      const containerHeight = 350
+      const nodeSize = 80
+      
+      for (let i = 0; i < count; i++) {
+        let validPosition = false
+        let attempts = 0
+        let x: number = containerWidth / 2
+        let y: number = containerHeight / 2
+        
+        while (!validPosition && attempts < 50) {
+          x = Math.random() * (containerWidth - nodeSize * 2) + nodeSize
+          y = Math.random() * (containerHeight - nodeSize * 2) + nodeSize
+          
+          validPosition = positions.every(pos => {
+            const distance = Math.sqrt(Math.pow(pos.x - x, 2) + Math.pow(pos.y - y, 2))
+            return distance >= minDistance
+          })
+          
+          attempts++
+        }
+        
+        positions.push({ x, y })
+      }
+      
+      return positions
     }
 
+    const positions = generateRandomPositions(sources.length)
+
     return (
-      <div className="grid grid-cols-3 gap-4 sm:grid-cols-5">
-        {inspirationSources.map((source, index) => (
-          <a
-            key={source.url}
-            href={source.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-blue-200 bg-gradient-to-br from-blue-50 to-white text-sm font-bold text-blue-700 transition-all duration-200 hover:scale-105 hover:border-blue-400 hover:shadow-lg dark:border-blue-700 dark:from-blue-950 dark:to-gray-900 dark:text-blue-200"
-            aria-label={source.title}
-          >
-            {index + 1}
-            <span className="pointer-events-none absolute left-1/2 top-0 z-20 hidden w-64 -translate-x-1/2 -translate-y-[108%] rounded-lg border border-gray-200 bg-white px-3 py-2 text-left shadow-xl group-hover:block dark:border-gray-700 dark:bg-gray-800">
-              <span className="block text-xs font-semibold text-gray-800 dark:text-gray-100">
-                {source.title}
-              </span>
-              <span className="mt-1 block break-all text-[11px] text-blue-600 dark:text-blue-300">
-                {source.url}
-              </span>
-            </span>
-          </a>
-        ))}
+      <div className="relative h-[500px] w-full overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+        {/* Nodos como partículas suspendidas en fluido */}
+        {sources.map((source, index) => {
+          const position = positions[index]
+          const keywords = source.title.length > 20 
+            ? source.title.split(' ').slice(0, 2).join(' ')
+            : source.title
+          
+          return (
+            <a
+              key={source.url}
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute group cursor-pointer"
+              style={{
+                left: `${(position.x / 600) * 100}%`,
+                top: `${(position.y / 350) * 100}%`,
+                transform: 'translate(-50%, -50%)',
+                animation: `float ${3 + index * 0.5}s ease-in-out infinite, fadeInScale 0.8s ease-out ${index * 0.15}s both`
+              }}
+            >
+              <div className="relative">
+                {/* Nodo principal */}
+                <div className="flex items-center justify-center px-5 py-3 rounded-2xl border-2 border-brand-200 bg-white hover:border-brand-500 hover:bg-brand-50 transition-all duration-300 hover:scale-105 dark:border-brand-700 dark:bg-gray-800 dark:hover:border-brand-500 dark:hover:bg-brand-900/50 shadow-md hover:shadow-xl min-w-[100px]">
+                  <span className="text-sm font-bold text-gray-800 dark:text-gray-200 text-center leading-tight">
+                    {keywords}
+                  </span>
+                </div>
+                
+                {/* Tooltip con título completo */}
+                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20">
+                  <div className="bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-sm rounded-lg px-4 py-2 shadow-2xl whitespace-nowrap max-w-sm">
+                    <div className="font-bold mb-1">{source.title}</div>
+                    <div className="text-gray-400 dark:text-gray-600 text-xs capitalize">{source.category.replace(/-/g, ' ')}</div>
+                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1">
+                      <div className="border-[6px] border-transparent border-t-gray-900 dark:border-t-gray-100"></div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Efecto de resplandor sutil */}
+                <div className="absolute inset-0 rounded-2xl bg-brand-500/20 opacity-0 group-hover:opacity-100 blur-lg transition-opacity duration-300"></div>
+              </div>
+            </a>
+          )
+        })}
       </div>
     )
   }
@@ -272,7 +293,7 @@ export default function App() {
 
       {/* Header */}
       <header className="flex-shrink-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center gap-3 shadow-sm">
-        <a href="/" onClick={(e) => { e.preventDefault(); window.location.reload(); }} className="flex items-center gap-2 group cursor-pointer">
+        <a href="/" onClick={(e) => { e.preventDefault(); globalThis.location.reload(); }} className="flex items-center gap-2 group cursor-pointer">
           <div className="w-8 h-8 rounded bg-brand-500 flex items-center justify-center group-hover:bg-brand-600 transition-colors">
             <Rocket className="w-4 h-4 text-white" />
           </div>
@@ -290,7 +311,7 @@ export default function App() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <button
-            onClick={abrirInspiracion}
+            onClick={() => setIsInspirationOpen(true)}
             className="flex items-center gap-2 text-xs border border-gray-200 dark:border-gray-600 rounded px-3 py-1.5 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900 hover:border-blue-500 dark:hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
           >
             <Sparkles className="w-3 h-3" />
@@ -403,9 +424,6 @@ export default function App() {
             <div className="mb-5 flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">Voy a Inspirarme</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  10 fuentes disponibles sin error 404 para explorar ideas.
-                </p>
               </div>
               <button
                 onClick={() => setIsInspirationOpen(false)}

@@ -4,8 +4,16 @@ import type { Mensaje } from '../types'
 import SourceCard from './SourceCard'
 import AlexAvatar from './AlexAvatar'
 
+// Helper function to provide replaceAll functionality while maintaining TypeScript compatibility
+const replaceAll = (str: string, search: string | RegExp, replacement: string): string => {
+  if (typeof search === 'string') {
+    return str.split(search).join(replacement)
+  }
+  return str.replace(search, replacement)
+}
+
 interface ChatMessageProps {
-  mensaje: Mensaje
+  readonly mensaje: Mensaje
 }
 
 export default function ChatMessage({ mensaje }: ChatMessageProps) {
@@ -22,51 +30,51 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
   const formatContent = (content: string) => {
     // Procesar el contenido para formatos básicos
     let processedContent = content
-      .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-gray-900">$1</strong>')
-      .replace(/\*(.*?)\*/g, '<em class="italic text-gray-700">$1</em>')
+    processedContent = replaceAll(processedContent, /\*\*(.*?)\*\*/g, '<strong class="font-semibold text-gray-900">$1</strong>')
+    processedContent = replaceAll(processedContent, /\*(.*?)\*/g, '<em class="italic text-gray-700">$1</em>')
     
     // Eliminar TODAS las referencias a fuentes del contenido principal
     // Busca patrones comunes de listas de fuentes y los elimina
-    processedContent = processedContent
-      .replace(/\n?\s*Fuentes consultadas:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
-      .replace(/\n?\s*FUENTES:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
-      .replace(/\n?\s*Sources:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
-      .replace(/\n?\s*Referencias:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
-      .replace(/\n?\s*Bibliografía:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
-      .replace(/\n?\s*\d+\.\s*https?:\/\/[^\s\n]+[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
-      .replace(/\n?\s*•\s*https?:\/\/[^\s\n]+[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
-      .replace(/\n?\s*-\s*https?:\/\/[^\s\n]+[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
-      // Eliminar líneas individuales que parecen fuentes
-      .replace(/^\s*\d+\.\s*https?:\/\/[^\s\n]*$/gm, '')
-      .replace(/^\s*•\s*https?:\/\/[^\s\n]*$/gm, '')
-      .replace(/^\s*-\s*https?:\/\/[^\s\n]*$/gm, '')
-      // Eliminar menciones de fuentes en el texto
-      .replace(/\[Fuente\s*\d+\][^\n]*/gi, '')
-      .replace(/\[Source\s*\d+\][^\n]*/gi, '')
-      .replace(/\[Fuente\s*\d+\]/gi, '')
-      .replace(/\[Source\s*\d+\]/gi, '')
-      // Eliminar frases sobre fuentes
-      .replace(/Según la fuente\s*\d+[:\.,]?\s*/gi, '')
-      .replace(/De acuerdo con\s*\d+[:\.,]?\s*/gi, '')
-      .replace(/Fuente\s*\d+[:\.,]?\s*/gi, '')
-      // Limpiar líneas vacías múltiples
-      .replace(/\n\s*\n\s*\n/g, '\n\n')
-      .replace(/^\s+|\s+$/g, '')
+    processedContent = replaceAll(processedContent, /\n?\s*Fuentes consultadas:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+    processedContent = replaceAll(processedContent, /\n?\s*FUENTES:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+    processedContent = replaceAll(processedContent, /\n?\s*Sources:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+    processedContent = replaceAll(processedContent, /\n?\s*Referencias:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+    processedContent = replaceAll(processedContent, /\n?\s*Bibliografía:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+    processedContent = replaceAll(processedContent, /\n?\s*\d+\.\s*https?:\/\/[^\s]+[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+    processedContent = replaceAll(processedContent, /\n?\s*•\s*https?:\/\/[^\s]+[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+    processedContent = replaceAll(processedContent, /\n?\s*-\s*https?:\/\/[^\s]+[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+    // Eliminar líneas individuales que parecen fuentes
+    processedContent = replaceAll(processedContent, /^\s*\d+\.\s*https?:\/\/[^\s]*$/gm, '')
+    processedContent = replaceAll(processedContent, /^\s*•\s*https?:\/\/[^\s]*$/gm, '')
+    processedContent = replaceAll(processedContent, /^\s*-\s*https?:\/\/[^\s]*$/gm, '')
+    // Eliminar menciones de fuentes en el texto
+    processedContent = replaceAll(processedContent, /\[Fuente\s*\d+\][^\n]*/gi, '')
+    processedContent = replaceAll(processedContent, /\[Source\s*\d+\][^\n]*/gi, '')
+    processedContent = replaceAll(processedContent, /\[Fuente\s*\d+\]/gi, '')
+    processedContent = replaceAll(processedContent, /\[Source\s*\d+\]/gi, '')
+    // Eliminar frases sobre fuentes
+    processedContent = replaceAll(processedContent, /Según la fuente\s*\d+[:.,]?\s*/gi, '')
+    processedContent = replaceAll(processedContent, /De acuerdo con\s*\d+[:.,]?\s*/gi, '')
+    processedContent = replaceAll(processedContent, /Fuente\s*\d+[:.,]?\s*/gi, '')
+    // Limpiar líneas vacías múltiples
+    processedContent = replaceAll(processedContent, /\n\s*\n\s*\n/g, '\n\n')
+    processedContent = replaceAll(processedContent, /^(?:\s+|\s+$)/g, '')
     
     // Dividir y procesar líneas
     const lines = processedContent.split('\n')
     const elements: JSX.Element[] = []
+    let elementCounter = 0
     
     // Primero, contar cuántos elementos numerados hay
     const numberedItems = lines.filter(line => /^\d+\.\s+/.test(line.trim()))
     const hasOnlyOneNumberedItem = numberedItems.length === 1
     
-    lines.forEach((line: string, index: number) => {
+    lines.forEach((line: string) => {
       const trimmedLine = line.trim()
       
       // Líneas vacías
       if (!trimmedLine) {
-        elements.push(<div key={`empty-${index}`} className="h-2" />)
+        elements.push(<div key={`empty-${elementCounter++}`} className="h-2" />)
         return
       }
       
@@ -74,7 +82,7 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
       if (/^[-*•]\s+/.test(trimmedLine)) {
         const itemText = trimmedLine.replace(/^[-*•]\s+/, '')
         elements.push(
-          <div key={`list-${index}`} className="flex items-start gap-2 py-1">
+          <div key={`list-${elementCounter++}`} className="flex items-start gap-2 py-1">
             <CheckCircle className="w-4 h-4 text-brand-500 flex-shrink-0 mt-0.5" />
             <span className="text-sm text-gray-700" dangerouslySetInnerHTML={{ __html: itemText }} />
           </div>
@@ -91,7 +99,7 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
         if (hasOnlyOneNumberedItem) {
           elements.push(
             <p 
-              key={`single-item-${index}`} 
+              key={`single-item-${elementCounter++}`}
               className="text-sm leading-relaxed text-gray-700"
               dangerouslySetInnerHTML={{ __html: itemText }}
             />
@@ -99,7 +107,7 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
         } else {
           // Si hay múltiples elementos, mostrar la numeración
           elements.push(
-            <div key={`num-${index}`} className="flex items-start gap-2 py-1">
+            <div key={`num-${elementCounter++}`} className="flex items-start gap-2 py-1">
               <div className="w-5 h-5 rounded-full bg-brand-100 text-brand-600 text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
                 {numMatch[0].replace('.', '')}
               </div>
@@ -113,7 +121,7 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
       // Títulos o secciones (criterios más estrictos)
       if (trimmedLine.endsWith(':') && trimmedLine.length > 8) {
         elements.push(
-          <div key={`title-${index}`} className="font-semibold text-gray-900 text-sm mt-3 mb-1 flex items-center gap-2">
+          <div key={`title-${elementCounter++}`} className="font-semibold text-gray-900 text-sm mt-3 mb-1 flex items-center gap-2">
             <Lightbulb className="w-4 h-4 text-brand-500" />
             <span dangerouslySetInnerHTML={{ __html: trimmedLine }} />
           </div>
@@ -124,7 +132,7 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
       // Texto normal
       elements.push(
         <p 
-          key={`text-${index}`} 
+          key={`text-${elementCounter++}`}
           className="text-sm leading-relaxed text-gray-700"
           dangerouslySetInnerHTML={{ __html: trimmedLine }}
         />

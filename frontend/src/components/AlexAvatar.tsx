@@ -1,4 +1,8 @@
-export default function AlexAvatar({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+interface AlexAvatarProps {
+  readonly size?: 'sm' | 'md' | 'lg'
+}
+
+export default function AlexAvatar({ size = 'md' }: AlexAvatarProps) {
   const sizeClasses = {
     sm: 'w-6 h-6',
     md: 'w-8 h-8', 

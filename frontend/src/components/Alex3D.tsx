@@ -6,10 +6,16 @@ export default function Alex3D() {
   return (
     <div className="flex justify-center mb-8">
       {/* Avatar principal con animaciones mejoradas */}
-      <div 
-        className="relative w-48 h-48"
+      <button 
+        className="relative w-48 h-48 border-0 bg-transparent p-0 cursor-pointer"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            setIsHovered(!isHovered)
+          }
+        }}
+        aria-label="Alex - Asistente Virtual interactivo"
       >
         {/* Anillo exterior animado más grande */}
         <div className={`absolute inset-0 rounded-full bg-gradient-to-r from-brand-400 via-brand-500 to-brand-600 opacity-20 transition-all duration-700 ${isHovered ? 'scale-110 opacity-30' : 'scale-100'} animate-pulse`} />
@@ -50,7 +56,7 @@ export default function Alex3D() {
         
         {/* Efecto de sombra dinámica más grande */}
         <div className={`absolute -bottom-6 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-black opacity-20 rounded-full blur-lg transition-all duration-500 ${isHovered ? 'scale-125 opacity-30' : 'scale-100 opacity-20'}`} />
-      </div>
+      </button>
       
       {/* Texto flotante más prominente */}
       {isHovered && (
