@@ -4,6 +4,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -15,7 +16,8 @@ export default {
           600: '#c8000f',
           700: '#a8000c',
           900: '#6b0008',
-        }
+        },
+        darkbg: '#0a0a0a' // Un gris muy oscuro, casi negro
       },
       fontFamily: {
         sans: ['"Source Sans 3"', 'Arial', 'sans-serif'],

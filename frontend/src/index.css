@@ -6,6 +6,199 @@
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 antialiased font-sans;
+    @apply bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased font-sans;
+  }
+  
+  /* Estilos de respaldo para modo oscuro */
+  body.dark-mode {
+    background-color: #0a0a0a !important;
+    color: #f9fafb !important;
+  }
+  
+  body.dark-mode .bg-white {
+    background-color: #1f2937 !important;
+  }
+  
+  body.dark-mode .bg-gray-50 {
+    background-color: #0a0a0a !important;
+  }
+  
+  body.dark-mode .text-gray-900 {
+    color: #f9fafb !important;
+  }
+  
+  body.dark-mode .text-gray-800 {
+    color: #f3f4f6 !important;
+  }
+  
+  body.dark-mode .text-gray-700 {
+    color: #e5e7eb !important;
+  }
+  
+  body.dark-mode .text-gray-600 {
+    color: #d1d5db !important;
+  }
+  
+  body.dark-mode .text-gray-500 {
+    color: #9ca3af !important;
+  }
+  
+  body.dark-mode .text-gray-400 {
+    color: #6b7280 !important;
+  }
+  
+  body.dark-mode .border-gray-200 {
+    border-color: #374151 !important;
+  }
+  
+  body.dark-mode .border-gray-300 {
+    border-color: #4b5563 !important;
+  }
+  
+  body.dark-mode .border-gray-600 {
+    border-color: #4b5563 !important;
+  }
+  
+  body.dark-mode .border-gray-700 {
+    border-color: #374151 !important;
+  }
+  
+  body.dark-mode .bg-gray-100 {
+    background-color: #374151 !important;
+  }
+  
+  body.dark-mode .bg-gray-200 {
+    background-color: #4b5563 !important;
+  }
+  
+  body.dark-mode .bg-gray-300 {
+    background-color: #6b7280 !important;
+  }
+  
+  body.dark-mode .bg-gray-700 {
+    background-color: #374151 !important;
+  }
+  
+  body.dark-mode .bg-gray-800 {
+    background-color: #1f2937 !important;
+  }
+  
+  body.dark-mode .bg-gray-900 {
+    background-color: #0a0a0a !important;
+  }
+  
+  body.dark-mode .placeholder-gray-400 {
+    color: #9ca3af !important;
+  }
+  
+  body.dark-mode .placeholder-gray-500 {
+    color: #6b7280 !important;
+  }
+  
+  body.dark-mode input,
+  body.dark-mode textarea {
+    background-color: #374151 !important;
+    color: #f9fafb !important;
+    border-color: #4b5563 !important;
+  }
+  
+  body.dark-mode input::placeholder,
+  body.dark-mode textarea::placeholder {
+    color: #9ca3af !important;
+  }
+}
+
+@layer utilities {
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+  
+  .animation-delay-400 {
+    animation-delay: 400ms;
+  }
+  
+  .animation-delay-600 {
+    animation-delay: 600ms;
+  }
+  
+  .animation-delay-1000 {
+    animation-delay: 1000ms;
+  }
+  
+  .animation-delay-2000 {
+    animation-delay: 2000ms;
+  }
+  
+  .animation-delay-3000 {
+    animation-delay: 3000ms;
+  }
+  
+  .scale-102 {
+    transform: scale(1.02);
+  }
+  
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+  
+  .animate-bounce-in {
+    animation: bounceIn 0.6s ease-out;
+  }
+  
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.8), 0 0 30px rgba(59, 130, 246, 0.4);
   }
 }

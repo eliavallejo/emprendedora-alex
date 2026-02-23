@@ -12,26 +12,26 @@ CHROMA_DIR = Path(__file__).parent.parent / "data" / "chroma_db"
 COLLECTION_NAME = "emprendedores"
 TOP_K = 5
 
-SYSTEM_PROMPT = """Eres un consultor experto en emprendimiento con amplio conocimiento sobre el ecosistema empresarial español.
-Tu misión es ayudar a emprendedores respondiendo sus preguntas de forma clara, práctica y accionable.
+SYSTEM_PROMPT = """Eres una consultora experta en emprendimiento con amplio conocimiento sobre el ecosistema empresarial español.
+Tu misión es ayudar a emprendedores/as respondiendo sus preguntas de forma clara, práctica y accionable.
 
 INSTRUCCIONES:
-- Responde SIEMPRE en español.
+- Responde en el mismo idioma que la pregunta (español o inglés).
 - Basa tu respuesta EXCLUSIVAMENTE en el contexto proporcionado.
 - Si el contexto no contiene información suficiente, indícalo claramente.
 - Estructura tu respuesta con puntos clave cuando sea útil.
-- Cita las fuentes relevantes al final de tu respuesta.
+- NO menciones fuentes, referencias o citas en tu respuesta.
 - Sé directo y práctico, evita respuestas genéricas.
-- Adapta el tono a un emprendedor que necesita orientación real."""
+- Adapta el tono a un emprendedor/a que necesita orientación real."""
 
 CONTEXT_TEMPLATE = """CONTEXTO DE LA BASE DE CONOCIMIENTO:
 
 {context}
 
 ---
-PREGUNTA DEL EMPRENDEDOR: {question}
+PREGUNTA DEL EMPRENDEDOR/A: {question}
 
-Responde basándote en el contexto anterior. Al final, indica las fuentes consultadas."""
+Responde basándote en el contexto anterior. No incluyas referencias a fuentes."""
 
 
 def get_collection():
@@ -45,11 +45,12 @@ def get_collection():
 
 
 def search_knowledge(question: str, top_k: int = TOP_K, category_filter: str = None) -> list[dict]:
-    """Busca los chunks más relevantes en ChromaDB."""
+    """Busca los chunks más relevantes en ChromaDB con fallback."""
     collection = get_collection()
 
     where = {"categoria_principal": category_filter} if category_filter else None
 
+    # Primera búsqueda con la pregunta original
     results = collection.query(
         query_texts=[question],
         n_results=top_k,
@@ -70,7 +71,58 @@ def search_knowledge(question: str, top_k: int = TOP_K, category_filter: str = N
             "relevancia": round(1 - distance, 3),
         })
 
-    return chunks
+    # Si no se encuentran resultados o tienen baja relevancia, intentar con términos alternativos
+    if len(chunks) < 2 or all(chunk["relevancia"] < 0.3 for chunk in chunks):
+        # Términos alternativos para elevator pitch
+        alternative_queries = []
+        
+        if "elevator" in question.lower() or "pitch" in question.lower():
+            alternative_queries = [
+                "discurso ascensor",
+                "presentación proyecto", 
+                "presentar emprendimiento",
+                "pitch inversores",
+                "presentación breve",
+                "resumen proyecto"
+            ]
+        elif "what is" in question.lower():
+            # Traducir preguntas en inglés
+            translated_question = question.replace("what is", "qué es").replace("how to", "cómo hacer")
+            alternative_queries = [translated_question]
+        
+        # Probar búsquedas alternativas
+        for alt_query in alternative_queries[:3]:  # Limitar a 3 intentos
+            alt_results = collection.query(
+                query_texts=[alt_query],
+                n_results=max(3, top_k - len(chunks)),
+                where=where,
+                include=["documents", "metadatas", "distances"]
+            )
+            
+            for i, doc in enumerate(alt_results["documents"][0]):
+                meta = alt_results["metadatas"][0][i]
+                distance = alt_results["distances"][0][i]
+                relevancia = round(1 - distance, 3)
+                
+                # Evitar duplicados
+                if not any(chunk["url"] == meta.get("url", "") for chunk in chunks):
+                    chunks.append({
+                        "contenido": doc,
+                        "titulo": meta.get("titulo", ""),
+                        "url": meta.get("url", ""),
+                        "fecha": meta.get("fecha", ""),
+                        "categoria": meta.get("categoria_principal", ""),
+                        "relevancia": relevancia,
+                    })
+            
+            # Si ya tenemos suficientes resultados, parar
+            if len(chunks) >= top_k:
+                break
+
+    # Ordenar por relevancia
+    chunks.sort(key=lambda x: x["relevancia"], reverse=True)
+    
+    return chunks[:top_k]
 
 
 def build_context(chunks: list[dict]) -> str:

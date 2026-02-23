@@ -1,5 +1,5 @@
 """
-Backend FastAPI: API REST para el consultor virtual de emprendedores.
+Backend FastAPI: API REST para la consultora virtual de emprendedores.
 """
 
 from fastapi import FastAPI, HTTPException
@@ -14,7 +14,7 @@ load_dotenv(Path(__file__).parent.parent / ".env")
 from rag import generate_answer
 
 app = FastAPI(
-    title="Consultor Virtual para Emprendedores",
+    title="Consultora Virtual para Emprendedores",
     description="API RAG basada en la base de conocimiento de Emprendedores.es",
     version="1.0.0",
 )
@@ -78,7 +78,7 @@ class RespuestaResponse(BaseModel):
 
 @app.get("/")
 def root():
-    return {"mensaje": "Consultor Virtual para Emprendedores — API activa"}
+    return {"mensaje": "Consultora Virtual para Emprendedores — API activa"}
 
 
 @app.get("/health")

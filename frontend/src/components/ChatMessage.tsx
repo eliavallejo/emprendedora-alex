@@ -1,4 +1,5 @@
 import { User, BookOpen, CheckCircle, Lightbulb, Cpu } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import type { Mensaje } from '../types'
 import SourceCard from './SourceCard'
 import AlexAvatar from './AlexAvatar'
@@ -8,7 +9,14 @@ interface ChatMessageProps {
 }
 
 export default function ChatMessage({ mensaje }: ChatMessageProps) {
+  const [isVisible, setIsVisible] = useState(false)
   const esUsuario = mensaje.tipo === 'usuario'
+
+  useEffect(() => {
+    // Pequeño delay para que la animación sea visible
+    const timer = setTimeout(() => setIsVisible(true), 50)
+    return () => clearTimeout(timer)
+  }, [])
 
   // Función para formatear el contenido de manera visual
   const formatContent = (content: string) => {
@@ -17,9 +25,41 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
       .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-gray-900">$1</strong>')
       .replace(/\*(.*?)\*/g, '<em class="italic text-gray-700">$1</em>')
     
+    // Eliminar TODAS las referencias a fuentes del contenido principal
+    // Busca patrones comunes de listas de fuentes y los elimina
+    processedContent = processedContent
+      .replace(/\n?\s*Fuentes consultadas:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+      .replace(/\n?\s*FUENTES:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+      .replace(/\n?\s*Sources:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+      .replace(/\n?\s*Referencias:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+      .replace(/\n?\s*Bibliografía:?\s*\n[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+      .replace(/\n?\s*\d+\.\s*https?:\/\/[^\s\n]+[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+      .replace(/\n?\s*•\s*https?:\/\/[^\s\n]+[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+      .replace(/\n?\s*-\s*https?:\/\/[^\s\n]+[\s\S]*?(?=\n\n|\n[A-Z]|\n$)/gi, '')
+      // Eliminar líneas individuales que parecen fuentes
+      .replace(/^\s*\d+\.\s*https?:\/\/[^\s\n]*$/gm, '')
+      .replace(/^\s*•\s*https?:\/\/[^\s\n]*$/gm, '')
+      .replace(/^\s*-\s*https?:\/\/[^\s\n]*$/gm, '')
+      // Eliminar menciones de fuentes en el texto
+      .replace(/\[Fuente\s*\d+\][^\n]*/gi, '')
+      .replace(/\[Source\s*\d+\][^\n]*/gi, '')
+      .replace(/\[Fuente\s*\d+\]/gi, '')
+      .replace(/\[Source\s*\d+\]/gi, '')
+      // Eliminar frases sobre fuentes
+      .replace(/Según la fuente\s*\d+[:\.,]?\s*/gi, '')
+      .replace(/De acuerdo con\s*\d+[:\.,]?\s*/gi, '')
+      .replace(/Fuente\s*\d+[:\.,]?\s*/gi, '')
+      // Limpiar líneas vacías múltiples
+      .replace(/\n\s*\n\s*\n/g, '\n\n')
+      .replace(/^\s+|\s+$/g, '')
+    
     // Dividir y procesar líneas
     const lines = processedContent.split('\n')
     const elements: JSX.Element[] = []
+    
+    // Primero, contar cuántos elementos numerados hay
+    const numberedItems = lines.filter(line => /^\d+\.\s+/.test(line.trim()))
+    const hasOnlyOneNumberedItem = numberedItems.length === 1
     
     lines.forEach((line: string, index: number) => {
       const trimmedLine = line.trim()
@@ -46,14 +86,27 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
       const numMatch = /^\d+\.\s+/.exec(trimmedLine)
       if (numMatch) {
         const itemText = trimmedLine.replace(/^\d+\.\s+/, '')
-        elements.push(
-          <div key={`num-${index}`} className="flex items-start gap-2 py-1">
-            <div className="w-5 h-5 rounded-full bg-brand-100 text-brand-600 text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
-              {numMatch[0].replace('.', '')}
+        
+        // Si solo hay un elemento numerado, tratarlo como texto normal
+        if (hasOnlyOneNumberedItem) {
+          elements.push(
+            <p 
+              key={`single-item-${index}`} 
+              className="text-sm leading-relaxed text-gray-700"
+              dangerouslySetInnerHTML={{ __html: itemText }}
+            />
+          )
+        } else {
+          // Si hay múltiples elementos, mostrar la numeración
+          elements.push(
+            <div key={`num-${index}`} className="flex items-start gap-2 py-1">
+              <div className="w-5 h-5 rounded-full bg-brand-100 text-brand-600 text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+                {numMatch[0].replace('.', '')}
+              </div>
+              <span className="text-sm text-gray-700" dangerouslySetInnerHTML={{ __html: itemText }} />
             </div>
-            <span className="text-sm text-gray-700" dangerouslySetInnerHTML={{ __html: itemText }} />
-          </div>
-        )
+          )
+        }
         return
       }
       
@@ -83,15 +136,25 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
 
   if (mensaje.cargando) {
     return (
-      <div className="flex gap-3 items-start">
+      <div className={`flex gap-3 items-start transition-all duration-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
         <div className="flex-shrink-0">
           <AlexAvatar size="md" />
         </div>
-        <div className="bg-white border border-gray-200 rounded px-4 py-3">
-          <div className="flex gap-1 items-center h-5">
-            <span className="w-2 h-2 bg-brand-500 rounded-full animate-bounce [animation-delay:-0.3s]" />
-            <span className="w-2 h-2 bg-brand-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
-            <span className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" />
+        <div className="bg-white border border-gray-200 rounded-lg px-4 py-3 shadow-sm">
+          <div className="flex items-center gap-2">
+            <div className="flex gap-1 items-center">
+              <span className="w-2 h-2 bg-gradient-to-r from-brand-400 to-brand-600 rounded-full animate-bounce [animation-delay:-0.3s] shadow-sm" />
+              <span className="w-2 h-2 bg-gradient-to-r from-brand-400 to-brand-600 rounded-full animate-bounce [animation-delay:-0.15s] shadow-sm" />
+              <span className="w-2 h-2 bg-gradient-to-r from-brand-400 to-brand-600 rounded-full animate-bounce shadow-sm" />
+            </div>
+            <span className="text-xs text-gray-500 font-medium animate-pulse">Escribiendo...</span>
+          </div>
+          
+          {/* Líneas de placeholder animadas */}
+          <div className="mt-2 space-y-1">
+            <div className="h-2 bg-gray-200 rounded animate-pulse" style={{ width: '80%' }} />
+            <div className="h-2 bg-gray-200 rounded animate-pulse animation-delay-200" style={{ width: '60%' }} />
+            <div className="h-2 bg-gray-200 rounded animate-pulse animation-delay-400" style={{ width: '90%' }} />
           </div>
         </div>
       </div>
@@ -100,8 +163,8 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
 
   if (esUsuario) {
     return (
-      <div className="flex gap-3 items-start justify-end">
-        <div className="bg-brand-500 text-white rounded px-4 py-3 max-w-[80%]">
+      <div className={`flex gap-3 items-start justify-end transition-all duration-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+        <div className="bg-brand-500 text-white rounded px-4 py-3 max-w-[80%] shadow-sm hover:shadow-md transition-shadow duration-300">
           <p className="text-sm leading-relaxed">{mensaje.contenido}</p>
         </div>
         <div className="flex-shrink-0 w-8 h-8 rounded bg-gray-200 flex items-center justify-center">
@@ -112,12 +175,12 @@ export default function ChatMessage({ mensaje }: ChatMessageProps) {
   }
 
   return (
-    <div className="flex gap-3 items-start">
+    <div className={`flex gap-3 items-start transition-all duration-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
       <div className="flex-shrink-0">
         <AlexAvatar size="md" />
       </div>
       <div className="flex-1 min-w-0 space-y-3">
-        <div className="bg-white border border-gray-200 rounded px-4 py-3 max-w-[90%]">
+        <div className="bg-white border border-gray-200 rounded px-4 py-3 max-w-[90%] shadow-sm hover:shadow-md transition-all duration-300 hover:border-brand-200">
           <div className="text-sm leading-relaxed text-gray-800">
             {formatContent(mensaje.contenido)}
           </div>
