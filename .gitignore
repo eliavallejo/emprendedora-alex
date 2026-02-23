@@ -65,3 +65,7 @@ data/chroma_db/
 # Temporary files
 *.tmp
 *.temp
+
+# Large data files
+data/processed/*.json
+data/processed/_stats.json
