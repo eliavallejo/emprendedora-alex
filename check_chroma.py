@@ -7,6 +7,9 @@ import os
 import sys
 from pathlib import Path
 
+# Constantes
+ELEVATOR_PITCH_TERM = "elevator pitch"
+
 # Añadir el directorio backend al path
 sys.path.append(str(Path(__file__).parent / "backend"))
 
@@ -97,9 +100,9 @@ def check_elevator_pitch_content():
                 content = article.get('contenido', '').lower()
                 keywords = article.get('keywords', [])
                 
-                if ('elevator pitch' in title or 
-                    'elevator pitch' in content or 
-                    any('elevator pitch' in str(k).lower() for k in keywords)):
+                if (ELEVATOR_PITCH_TERM in title or 
+                    ELEVATOR_PITCH_TERM in content or 
+                    any(ELEVATOR_PITCH_TERM in str(k).lower() for k in keywords)):
                     
                     elevator_pitch_articles.append({
                         'file': json_file.name,

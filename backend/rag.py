@@ -44,10 +44,58 @@ def get_collection():
     return client.get_collection(name=COLLECTION_NAME, embedding_function=ef)
 
 
+def _create_chunk_from_result(doc: str, meta: dict, distance: float) -> dict:
+    """Crea un diccionario de chunk a partir de resultados de ChromaDB."""
+    return {
+        "contenido": doc,
+        "titulo": meta.get("titulo", ""),
+        "url": meta.get("url", ""),
+        "fecha": meta.get("fecha", ""),
+        "categoria": meta.get("categoria_principal", ""),
+        "relevancia": round(1 - distance, 3),
+    }
+
+
+def _get_alternative_queries(question: str) -> list[str]:
+    """Genera consultas alternativas para mejorar la búsqueda."""
+    if "elevator" in question.lower() or "pitch" in question.lower():
+        return [
+            "discurso ascensor",
+            "presentación proyecto", 
+            "presentar emprendimiento",
+            "pitch inversores",
+            "presentación breve",
+            "resumen proyecto"
+        ]
+    elif "what is" in question.lower():
+        translated_question = question.replace("what is", "qué es").replace("how to", "cómo hacer")
+        return [translated_question]
+    return []
+
+
+def _is_duplicate_chunk(new_chunk: dict, existing_chunks: list[dict]) -> bool:
+    """Verifica si un chunk ya existe en la lista basándose en la URL."""
+    return any(chunk["url"] == new_chunk["url"] for chunk in existing_chunks)
+
+
+def _process_search_results(results: dict) -> list[dict]:
+    """Procesa los resultados de búsqueda de ChromaDB."""
+    chunks = []
+    for i, doc in enumerate(results["documents"][0]):
+        meta = results["metadatas"][0][i]
+        distance = results["distances"][0][i]
+        chunks.append(_create_chunk_from_result(doc, meta, distance))
+    return chunks
+
+
+def _should_try_alternative_search(chunks: list[dict]) -> bool:
+    """Determina si se debe intentar una búsqueda alternativa."""
+    return len(chunks) < 2 or all(chunk["relevancia"] < 0.3 for chunk in chunks)
+
+
 def search_knowledge(question: str, top_k: int = TOP_K, category_filter: str = None) -> list[dict]:
     """Busca los chunks más relevantes en ChromaDB con fallback."""
     collection = get_collection()
-
     where = {"categoria_principal": category_filter} if category_filter else None
 
     # Primera búsqueda con la pregunta original
@@ -58,37 +106,11 @@ def search_knowledge(question: str, top_k: int = TOP_K, category_filter: str = N
         include=["documents", "metadatas", "distances"]
     )
 
-    chunks = []
-    for i, doc in enumerate(results["documents"][0]):
-        meta = results["metadatas"][0][i]
-        distance = results["distances"][0][i]
-        chunks.append({
-            "contenido": doc,
-            "titulo": meta.get("titulo", ""),
-            "url": meta.get("url", ""),
-            "fecha": meta.get("fecha", ""),
-            "categoria": meta.get("categoria_principal", ""),
-            "relevancia": round(1 - distance, 3),
-        })
+    chunks = _process_search_results(results)
 
     # Si no se encuentran resultados o tienen baja relevancia, intentar con términos alternativos
-    if len(chunks) < 2 or all(chunk["relevancia"] < 0.3 for chunk in chunks):
-        # Términos alternativos para elevator pitch
-        alternative_queries = []
-        
-        if "elevator" in question.lower() or "pitch" in question.lower():
-            alternative_queries = [
-                "discurso ascensor",
-                "presentación proyecto", 
-                "presentar emprendimiento",
-                "pitch inversores",
-                "presentación breve",
-                "resumen proyecto"
-            ]
-        elif "what is" in question.lower():
-            # Traducir preguntas en inglés
-            translated_question = question.replace("what is", "qué es").replace("how to", "cómo hacer")
-            alternative_queries = [translated_question]
+    if _should_try_alternative_search(chunks):
+        alternative_queries = _get_alternative_queries(question)
         
         # Probar búsquedas alternativas
         for alt_query in alternative_queries[:3]:  # Limitar a 3 intentos
@@ -99,29 +121,18 @@ def search_knowledge(question: str, top_k: int = TOP_K, category_filter: str = N
                 include=["documents", "metadatas", "distances"]
             )
             
-            for i, doc in enumerate(alt_results["documents"][0]):
-                meta = alt_results["metadatas"][0][i]
-                distance = alt_results["distances"][0][i]
-                relevancia = round(1 - distance, 3)
-                
-                # Evitar duplicados
-                if not any(chunk["url"] == meta.get("url", "") for chunk in chunks):
-                    chunks.append({
-                        "contenido": doc,
-                        "titulo": meta.get("titulo", ""),
-                        "url": meta.get("url", ""),
-                        "fecha": meta.get("fecha", ""),
-                        "categoria": meta.get("categoria_principal", ""),
-                        "relevancia": relevancia,
-                    })
+            alt_chunks = _process_search_results(alt_results)
+            
+            for chunk in alt_chunks:
+                if not _is_duplicate_chunk(chunk, chunks):
+                    chunks.append(chunk)
             
             # Si ya tenemos suficientes resultados, parar
             if len(chunks) >= top_k:
                 break
 
-    # Ordenar por relevancia
+    # Ordenar por relevancia y limitar resultados
     chunks.sort(key=lambda x: x["relevancia"], reverse=True)
-    
     return chunks[:top_k]
 
 

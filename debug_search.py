@@ -54,7 +54,7 @@ def debug_search():
     print("\n5️⃣ Probando generación completa...")
     try:
         result = generate_answer("What is an elevator pitch and how to do it?")
-        print(f"✅ Generación exitosa")
+        print("✅ Generación exitosa")
         print(f"📄 Chunks usados: {result['chunks_usados']}")
         print(f"📝 Respuesta: {result['respuesta'][:200]}...")
         
