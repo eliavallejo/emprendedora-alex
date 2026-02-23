@@ -28,11 +28,11 @@ emprendedora-alex/
 
 ## Puesta en marcha
 
-### 1. Configurar la API key de OpenAI
+### 1. Configurar la API key de Google Gemini
 
 ```bash
 cp .env.example .env
-# Edita .env y añade tu OPENAI_API_KEY
+# Edita .env y añade tu GEMINI_API_KEY
 ```
 
 ### 2. Instalar dependencias Python
@@ -48,12 +48,12 @@ python scripts/process_knowledge.py
 ```
 Genera JSONs limpios en `data/processed/` a partir de los batch files de `/Downloads/Emprendedores/`.
 
-### 4. Indexar en ChromaDB (genera embeddings con OpenAI)
+### 4. Indexar en ChromaDB (genera embeddings con Google Gemini)
 
 ```bash
 python scripts/index_knowledge.py
 ```
-⚠️ Este paso consume tokens de OpenAI (~$1-3 dependiendo del volumen).
+⚠️ Este paso consume tokens de Google Gemini (~$1-3 dependiendo del volumen).
 
 ### 5. Arrancar el backend
 
