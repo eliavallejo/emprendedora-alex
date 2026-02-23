@@ -1,18 +1,19 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { X, ChevronRight, ExternalLink, Lightbulb, BookOpen } from 'lucide-react'
+import LinkValidator from './LinkValidator'
 
-interface CategoryData {
-  value: string
-  label: string
-  questions: string[]
-  sources: Array<{
-    title: string
-    url: string
-    category: string
+export interface CategoryData {
+  readonly value: string
+  readonly label: string
+  readonly questions: string[]
+  readonly sources: Array<{
+    readonly title: string
+    readonly url: string
+    readonly category: string
   }>
 }
 
-const CATEGORIES_DATA: CategoryData[] = [
+export const CATEGORIES_DATA: CategoryData[] = [
   {
     value: 'crear-empresa',
     label: 'Crear Empresa',
@@ -196,9 +197,9 @@ const CATEGORIES_DATA: CategoryData[] = [
 ]
 
 interface CategorySidebarProps {
-  isOpen: boolean
-  onClose: () => void
-  onSelectQuestion: (question: string) => void
+  readonly isOpen: boolean
+  readonly onClose: () => void
+  readonly onSelectQuestion: (question: string) => void
 }
 
 export default function CategorySidebar({ isOpen, onClose, onSelectQuestion }: CategorySidebarProps) {
@@ -221,9 +222,10 @@ export default function CategorySidebar({ isOpen, onClose, onSelectQuestion }: C
     <>
       {/* Overlay */}
       {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity duration-300"
+        <button 
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity duration-300 cursor-default"
           onClick={onClose}
+          aria-label="Cerrar sidebar"
         />
       )}
       
@@ -242,28 +244,7 @@ export default function CategorySidebar({ isOpen, onClose, onSelectQuestion }: C
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            {!selectedCategory ? (
-              /* Lista de categorías */
-              <div className="p-4">
-                <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
-                  Categorías
-                </h3>
-                <div className="space-y-2">
-                  {CATEGORIES_DATA.map((category) => (
-                    <button
-                      key={category.value}
-                      onClick={() => handleCategoryClick(category)}
-                      className="w-full flex items-center justify-between p-3 text-left rounded-lg hover:bg-brand-50 dark:hover:bg-brand-900 hover:border-brand-500 dark:hover:border-brand-400 border border-transparent transition-all duration-200 group"
-                    >
-                      <span className="text-gray-900 dark:text-gray-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 font-medium">
-                        {category.label}
-                      </span>
-                      <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
+            {selectedCategory ? (
               /* Detalles de categoría seleccionada */
               <div className="flex flex-col h-full">
                 {/* Header sticky con botón volver */}
@@ -296,9 +277,9 @@ export default function CategorySidebar({ isOpen, onClose, onSelectQuestion }: C
                     <h4 className="font-semibold text-gray-900 dark:text-gray-100">Preguntas sugeridas</h4>
                   </div>
                   <div className="space-y-2">
-                    {selectedCategory.questions.slice(0, 5).map((question, index) => (
+                    {selectedCategory.questions.slice(0, 5).map((question: string, index: number) => (
                       <button
-                        key={index}
+                        key={`question-${question}`}
                         onClick={() => handleQuestionClick(question)}
                         className="w-full text-left p-3 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-brand-50 dark:hover:bg-brand-900 border border-gray-200 dark:border-gray-600 hover:border-brand-200 dark:hover:border-brand-400 transition-all duration-200 group"
                       >
@@ -322,30 +303,59 @@ export default function CategorySidebar({ isOpen, onClose, onSelectQuestion }: C
                     <h4 className="font-semibold text-gray-900 dark:text-gray-100">Fuentes relevantes</h4>
                   </div>
                   <div className="space-y-2">
-                    {selectedCategory.sources.slice(0, 5).map((source, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleSourceClick(source.url)}
-                        className="w-full text-left p-3 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 border border-gray-200 dark:border-gray-600 hover:border-blue-200 dark:hover:border-blue-400 transition-all duration-200 group"
-                      >
-                        <div className="flex items-start gap-3">
-                          <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-100 dark:bg-gray-700 text-blue-600 dark:text-blue-200 text-xs flex items-center justify-center mt-0.5 font-semibold border border-blue-200 dark:border-blue-400">
-                            {index + 1}
-                          </span>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 font-medium leading-relaxed">
-                              {source.title}
-                            </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 mt-1 flex items-center gap-1">
-                              <ExternalLink className="w-3 h-3" />
-                              Ver artículo completo
-                            </p>
-                          </div>
-                        </div>
-                      </button>
+                    {selectedCategory.sources.slice(0, 5).map((source: any, index: number) => (
+                      <LinkValidator key={source.url} url={source.url}>
+                        {(isValid) => {
+                          if (isValid === true) {
+                            return (
+                              <div className="w-full text-left p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 transition-all duration-200 group">
+                                <div className="flex items-start gap-3">
+                                  <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-100 dark:bg-gray-700 text-blue-600 dark:text-blue-200 text-xs flex items-center justify-center mt-0.5 font-semibold border border-blue-200 dark:border-blue-400">
+                                    {index + 1}
+                                  </span>
+                                  <div className="flex-1 min-w-0">
+                                    <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed">
+                                      {source.title}
+                                    </p>
+                                    <button
+                                      onClick={() => handleSourceClick(source.url)}
+                                      className="text-xs text-gray-500 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 mt-1 flex items-center gap-1 hover:underline"
+                                    >
+                                      <ExternalLink className="w-3 h-3" />
+                                      Ver artículo completo
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            )
+                          }
+                          return null
+                        }}
+                      </LinkValidator>
                     ))}
                   </div>
                 </div>
+                </div>
+              </div>
+            ) : (
+              /* Lista de categorías */
+              <div className="p-4">
+                <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
+                  Categorías
+                </h3>
+                <div className="space-y-2">
+                  {CATEGORIES_DATA.map((category) => (
+                    <button
+                      key={category.value}
+                      onClick={() => handleCategoryClick(category)}
+                      className="w-full flex items-center justify-between p-3 text-left rounded-lg hover:bg-brand-50 dark:hover:bg-brand-900 hover:border-brand-500 dark:hover:border-brand-400 border border-transparent transition-all duration-200 group"
+                    >
+                      <span className="text-gray-900 dark:text-gray-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 font-medium">
+                        {category.label}
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors" />
+                    </button>
+                  ))}
                 </div>
               </div>
             )}

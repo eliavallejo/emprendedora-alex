@@ -1,12 +1,18 @@
 import { useState, useRef, useEffect } from 'react'
-import { Send, Lightbulb, Rocket, Menu } from 'lucide-react'
+import { Send, Lightbulb, Rocket, Menu, Sparkles, X } from 'lucide-react'
 import type { Mensaje, PreguntaRequest, RespuestaResponse } from './types'
 import ChatMessage from './components/ChatMessage'
 import AlexAvatar from './components/AlexAvatar'
 import Alex3D from './components/Alex3D'
-import CategorySidebar from './components/CategorySidebar'
+import CategorySidebar, { CATEGORIES_DATA } from './components/CategorySidebar'
 import ThemeToggle from './components/ThemeToggle'
 import { useTheme } from './hooks/useTheme'
+
+type InspirationSource = {
+  readonly title: string
+  readonly url: string
+  readonly category: string
+}
 
 const TODAS_LAS_PREGUNTAS = [
   '¿Qué pasos debo seguir para montar una cafetería?',
@@ -45,12 +51,22 @@ function generarId() {
   return Math.random().toString(36).slice(2, 9)
 }
 
+const INSPIRATION_SOURCE_CANDIDATES: InspirationSource[] = Array.from(
+  new Map(
+    CATEGORIES_DATA.flatMap(category => category.sources).map(source => [source.url, source])
+  ).values()
+)
+
 export default function App() {
   const [mensajes, setMensajes] = useState<Mensaje[]>([])
   const [input, setInput] = useState('')
   const [cargando, setCargando] = useState(false)
   const [preguntasAleatorias, setPreguntasAleatorias] = useState<string[]>([])
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isInspirationOpen, setIsInspirationOpen] = useState(false)
+  const [isLoadingInspiration, setIsLoadingInspiration] = useState(false)
+  const [inspirationSources, setInspirationSources] = useState<InspirationSource[]>([])
+  const [inspirationError, setInspirationError] = useState<string | null>(null)
   const { theme, toggleTheme } = useTheme()
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -159,6 +175,83 @@ export default function App() {
 
   const hayMensajes = mensajes.length > 0
 
+  async function cargarFuentesInspiracion() {
+    if (isLoadingInspiration) return
+
+    setIsLoadingInspiration(true)
+    setInspirationError(null)
+
+    const validSources: InspirationSource[] = []
+
+    for (const source of INSPIRATION_SOURCE_CANDIDATES) {
+      try {
+        const response = await fetch(source.url, { method: 'HEAD' })
+        if (response.ok) {
+          validSources.push(source)
+        }
+      } catch {
+        // Si falla la verificación o hay CORS/404, descartamos la fuente.
+      }
+
+      if (validSources.length >= 10) {
+        break
+      }
+    }
+
+    setInspirationSources(validSources)
+    if (validSources.length === 0) {
+      setInspirationError('No hemos encontrado fuentes disponibles en este momento.')
+    }
+    setIsLoadingInspiration(false)
+  }
+
+  function abrirInspiracion() {
+    setIsInspirationOpen(true)
+
+    if (inspirationSources.length === 0) {
+      void cargarFuentesInspiracion()
+    }
+  }
+
+  function renderInspirationContent() {
+    if (isLoadingInspiration) {
+      return (
+        <div className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+          Buscando fuentes disponibles...
+        </div>
+      )
+    }
+
+    if (inspirationError) {
+      return <div className="py-10 text-center text-sm text-red-500">{inspirationError}</div>
+    }
+
+    return (
+      <div className="grid grid-cols-3 gap-4 sm:grid-cols-5">
+        {inspirationSources.map((source, index) => (
+          <a
+            key={source.url}
+            href={source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-blue-200 bg-gradient-to-br from-blue-50 to-white text-sm font-bold text-blue-700 transition-all duration-200 hover:scale-105 hover:border-blue-400 hover:shadow-lg dark:border-blue-700 dark:from-blue-950 dark:to-gray-900 dark:text-blue-200"
+            aria-label={source.title}
+          >
+            {index + 1}
+            <span className="pointer-events-none absolute left-1/2 top-0 z-20 hidden w-64 -translate-x-1/2 -translate-y-[108%] rounded-lg border border-gray-200 bg-white px-3 py-2 text-left shadow-xl group-hover:block dark:border-gray-700 dark:bg-gray-800">
+              <span className="block text-xs font-semibold text-gray-800 dark:text-gray-100">
+                {source.title}
+              </span>
+              <span className="mt-1 block break-all text-[11px] text-blue-600 dark:text-blue-300">
+                {source.url}
+              </span>
+            </span>
+          </a>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col h-screen relative overflow-hidden">
       {/* Fondo con gradiente dinámico */}
@@ -196,6 +289,13 @@ export default function App() {
           </div>
         </div>
         <div className="ml-auto flex items-center gap-2">
+          <button
+            onClick={abrirInspiracion}
+            className="flex items-center gap-2 text-xs border border-gray-200 dark:border-gray-600 rounded px-3 py-1.5 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900 hover:border-blue-500 dark:hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+          >
+            <Sparkles className="w-3 h-3" />
+            Voy a Inspirarme
+          </button>
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <button
             onClick={() => setIsSidebarOpen(true)}
@@ -290,6 +390,36 @@ export default function App() {
         onClose={() => setIsSidebarOpen(false)}
         onSelectQuestion={handleQuestionFromSidebar}
       />
+
+      {isInspirationOpen && (
+        <div className="fixed inset-0 z-[60]">
+          <button
+            onClick={() => setIsInspirationOpen(false)}
+            className="absolute inset-0 bg-black/45"
+            aria-label="Cerrar visualizador de inspiración"
+          />
+
+          <div className="relative z-10 mx-auto mt-16 w-[92%] max-w-4xl rounded-2xl border border-blue-100 bg-white/95 p-6 shadow-2xl backdrop-blur dark:border-blue-900 dark:bg-gray-900/95">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">Voy a Inspirarme</h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  10 fuentes disponibles sin error 404 para explorar ideas.
+                </p>
+              </div>
+              <button
+                onClick={() => setIsInspirationOpen(false)}
+                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                aria-label="Cerrar"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {renderInspirationContent()}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
